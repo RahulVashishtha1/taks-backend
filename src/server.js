@@ -45,8 +45,25 @@ app.use((err, _req, res, _next) => {
 
 const port = process.env.PORT || 5000;
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`Server running on port ${port}`);
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught exception:", err);
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled rejection:", reason);
+});
+
+process.on("exit", (code) => {
+  console.log(`Process exiting with code ${code}`);
+});
+
+const server = app.listen(port, "0.0.0.0", () => {
+  console.log(`Server running on 0.0.0.0:${port}`);
+  console.log(`Railway PORT=${process.env.PORT || "not set"}`);
+});
+
+server.on("error", (err) => {
+  console.error("Server listen error:", err);
 });
 
 connectDB()
