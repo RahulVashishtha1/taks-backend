@@ -20,7 +20,11 @@ app.use(cors({ origin: "*" }));
 app.use(express.json());
 app.use(morgan("dev"));
 
-app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+let dbStatus = "starting";
+
+app.get("/api/health", (_req, res) =>
+  res.json({ status: "ok", database: dbStatus })
+);
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/tasks", taskRoutes);
@@ -40,6 +44,16 @@ app.use((err, _req, res, _next) => {
 });
 
 const port = process.env.PORT || 5000;
-connectDB().then(() => {
-  app.listen(port, () => console.log(`Server running on port ${port}`));
+
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Server running on port ${port}`);
 });
+
+connectDB()
+  .then(() => {
+    dbStatus = "connected";
+  })
+  .catch((err) => {
+    dbStatus = "disconnected";
+    console.error("MongoDB connection failed:", err.message);
+  });
