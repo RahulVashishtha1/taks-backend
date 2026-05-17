@@ -26,6 +26,7 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api", (_req, res) => res.status(404).json({ message: "API route not found" }));
+app.get("/", (_req, res) => res.status(200).json({ message: "it workssss" }));
 
 const clientDist = path.join(__dirname, "../../client/dist");
 app.use(express.static(clientDist));
